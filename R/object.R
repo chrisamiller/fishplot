@@ -57,7 +57,7 @@ validateInputs <- function(frac.table, parents, nest.level, clone.labels, clone.
   for(timept in timepts){
     for(i in unique(nest.level)){
       neighbors = which(nest.level==i)
-      if(sum(frac.table[neighbors,timept]) > 100){
+      if(sum(frac.table[neighbors,timept]) - 100 > 1e-10){ #use small value instead of zero to avoid floating point errors
         stop(paste("clones with same nest level cannot have values that sum to more than 100%: Problem is in clusters ",
                    paste(neighbors,collapse=",")))
       }
@@ -66,7 +66,9 @@ validateInputs <- function(frac.table, parents, nest.level, clone.labels, clone.
     for(i in unique(parents)){
       if(i > 0){
         neighbors = which(parents==i)
-        if(sum(frac.table[neighbors,timept]) > frac.table[parents[neighbors[1]],timept]){
+        children_sum = sum(frac.table[neighbors,timept])
+        parent_val = frac.table[parents[neighbors[1]],timept]
+        if(children_sum - parent_val > 1e-10){ #use small value instead of zero to avoid floating point errors
           stop(paste("clones with same parent cannot have values that sum to more than the percentage of the parent: Problem is in clusters ",paste(neighbors,collapse=","),"at timepoint",timept))
         }
       }

@@ -194,6 +194,32 @@ drawLegend(fish, xsp=0.3, widthratio=0.1)
 
 
 ##-------------------------------------------
+## test that floating-point error doesn't cause valid inputs to be rejected
+## see https://github.com/chrisamiller/fishplot/issues/10
+
+rejects <- function(fracs, parents){
+  res = try(createFishObject(matrix(fracs,ncol=1), parents), silent=TRUE)
+  return(inherits(res,"try-error") && grepl("cannot have values that sum to more than", res))
+}
+
+##make sure these really do sum to slightly more than they should
+stopifnot(7.08 + 16.26 > 23.34)
+stopifnot(sum(c(59.22, 19.23, 8.32, 13.23)) > 100)
+
+##subclones that add up to exactly the value of their parent
+fish = createFishObject(matrix(c(23.34, 7.08, 16.26,
+                                 23.34, 7.08, 16.26), ncol=2), c(0,1,1))
+fish = layoutClones(fish)
+stopifnot(all.equal(fish@ytop[[3]], fish@ytop[[1]]))
+
+##independent clones that add up to exactly 100
+stopifnot(!rejects(c(59.22, 19.23, 8.32, 13.23), c(0,0,0,0)))
+
+##values that are really too large still have to fail
+stopifnot(rejects(c(23.34, 7.08, 16.27), c(0,1,1)))
+stopifnot(rejects(c(59.22, 19.23, 8.32, 13.24), c(0,0,0,0)))
+
+##-------------------------------------------
 ## test if the clones are not listed in order
 ## see https://github.com/chrisamiller/fishplot/pull/2
 pdf("ordertest.pdf", width=8, height=5)
